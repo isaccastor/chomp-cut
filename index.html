@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChompCut Editor — Editor de Vídeos com Legenda Automática e Variações para Windows</title>
+<meta name="description" content="Baixe o ChompCut Editor para Windows: transcrição rápida local, legendas dinâmicas, headlines, CTAs e gerador de variações para criadores e anunciantes.">
+<link rel="icon" href="chompcut.ico">
+<style>
+  :root {
+    --bg: #0b0b0e;
+    --bg2: #121218;
+    --card: #16161e;
+    --line: rgba(255,255,255,.09);
+    --tx: #f4f4f7;
+    --mut: #a1a1b2;
+    --gold: #f5c518;
+    --gold2: #ffd94a;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 460px at 18% -8%, rgba(245,197,24,.12), transparent 60%),
+      radial-gradient(700px 400px at 88% 12%, rgba(245,197,24,.07), transparent 60%),
+      var(--bg);
+    color: var(--tx);
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(12px);
+    background: rgba(11,11,14,.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; background: #000; object-fit: contain; }
+  .brand span i { font-style: normal; color: var(--gold); }
+  .nav-links { display: flex; align-items: center; gap: 22px; color: var(--mut); font-size: 14px; font-weight: 500; }
+  .nav-links a:hover { color: var(--tx); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 13px 22px; border-radius: 11px; border: 0; cursor: pointer;
+    font: 700 15px/1 inherit; transition: transform .14s, background .14s, box-shadow .14s;
+  }
+  .btn-sm { padding: 9px 16px; font-size: 13.5px; border-radius: 9px; }
+  .btn-gold {
+    background: var(--gold); color: #111;
+    box-shadow: 0 10px 28px rgba(245,197,24,.22);
+  }
+  .btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+  .btn-sec {
+    background: var(--card); color: var(--tx);
+    border: 1px solid var(--line);
+  }
+  .btn-sec:hover { border-color: rgba(255,255,255,.26); }
+
+  /* Hero */
+  .hero { padding: 62px 0 46px; }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 40px; align-items: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(245,197,24,.12); border: 1px solid rgba(245,197,24,.28);
+    color: var(--gold); font-size: 12.5px; font-weight: 700; margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0 0 16px; font-size: clamp(32px, 4.2vw, 48px); line-height: 1.08;
+    font-weight: 800; letter-spacing: -.025em;
+  }
+  h1 mark { background: none; color: var(--gold); }
+  .lead { margin: 0 0 26px; color: var(--mut); font-size: 16.5px; max-width: 520px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--mut);
+  }
+  .meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; }
+
+  .shot-frame {
+    position: relative; border-radius: 16px; overflow: hidden;
+    background: var(--bg2); border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 28px 70px rgba(0,0,0,.65);
+  }
+  .shot-bar {
+    height: 30px; background: #1a1a23; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 11.5px; color: var(--mut);
+  }
+  .shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.18); display: inline-block; }
+  .shot-frame img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+
+  /* Sections */
+  section { padding: 62px 0; }
+  .sec-head { text-align: center; max-width: 680px; margin: 0 auto 38px; }
+  .sec-head h2 { margin: 0 0 10px; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.02em; }
+  .sec-head p { margin: 0; color: var(--mut); font-size: 15.5px; }
+
+  /* Interactive Screenshot Showcase */
+  .tabs {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px;
+  }
+  .tab-btn {
+    background: var(--card); color: var(--mut); border: 1px solid var(--line);
+    padding: 9px 16px; border-radius: 999px; cursor: pointer; font: 600 13.5px/1 inherit;
+    transition: .15s;
+  }
+  .tab-btn.on { background: var(--gold); color: #111; border-color: var(--gold); }
+  .showcase {
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+  }
+  .showcase-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: center;
+  }
+  .showcase-info h3 { margin: 0 0 10px; font-size: 22px; }
+  .showcase-info p { margin: 0 0 16px; color: var(--mut); }
+  .bullets { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .bullets li {
+    display: flex; align-items: flex-start; gap: 9px; font-size: 14px; color: #dcdce4;
+  }
+  .bullets li::before {
+    content: "✓"; color: var(--gold); font-weight: 800; line-height: 1.4;
+  }
+
+  /* Thumbnails gallery */
+  .thumbs {
+    margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .thumb {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px; cursor: pointer; text-align: left; color: var(--tx); transition: .15s;
+  }
+  .thumb.on, .thumb:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .thumb img { width: 100%; border-radius: 7px; display: block; margin-bottom: 7px; }
+  .thumb b { display: block; font-size: 12.5px; }
+  .thumb span { font-size: 11.5px; color: var(--mut); }
+
+  /* Features */
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .fcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 22px;
+  }
+  .fcard .ico {
+    width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(245,197,24,.12); color: var(--gold); font-size: 18px; margin-bottom: 12px;
+  }
+  .fcard h3 { margin: 0 0 6px; font-size: 16.5px; }
+  .fcard p { margin: 0; color: var(--mut); font-size: 14px; }
+
+  /* Download Box */
+  .dl-box {
+    background: linear-gradient(145deg, #181822, #121218);
+    border: 1px solid rgba(245,197,24,.32); border-radius: 20px;
+    padding: 36px 32px;
+    display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: center;
+  }
+  .dl-box h2 { margin: 0 0 10px; font-size: 28px; }
+  .dl-box p { margin: 0 0 20px; color: var(--mut); }
+  .steps-list { display: grid; gap: 12px; }
+  .step-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(255,255,255,.03); border: 1px solid var(--line);
+    padding: 12px 14px; border-radius: 12px;
+  }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; flex: 0 0 26px;
+    background: var(--gold); color: #111; font-weight: 800; font-size: 13px;
+    display: grid; place-items: center;
+  }
+  .step-item b { display: block; font-size: 14px; }
+  .step-item span { font-size: 12.5px; color: var(--mut); }
+  .sha {
+    margin-top: 12px; font-size: 11.5px; color: var(--mut); word-break: break-all;
+  }
+  .sha code {
+    font-family: Consolas, monospace; color: #d7d7e0;
+    background: rgba(0,0,0,.35); padding: 2px 6px; border-radius: 5px;
+  }
+
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.86);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .lb.on { display: flex; }
+  .lb img { max-width: 94vw; max-height: 88vh; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 26px 0; color: var(--mut); font-size: 13px;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid, .showcase-grid, .dl-box { grid-template-columns: 1fr; }
+    .feat-grid { grid-template-columns: 1fr 1fr; }
+    .thumbs { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .feat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand">
+      <img src="chompcut.ico" alt="ChompCut">
+      <span>ChompCut <i>Editor</i></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#telas">Telas do programa</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#baixar">Como instalar</a>
+    </nav>
+    <a href="#baixar" class="btn btn-gold btn-sm">Baixar v1.0</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="badge">Versão 1.0 • Windows 10 &amp; 11 (64-bit)</div>
+        <h1>Edite vídeos, legende sozinho e gere <mark>variações em minutos</mark>.</h1>
+        <p class="lead">
+          Software desktop feito para criadores e anunciantes: transcreve no seu próprio PC, aplica legendas palavra por palavra, headlines, botões de CTA e monta combinações de Hooks + Bodies.
+        </p>
+        <div class="cta-row">
+          <a href="#" class="btn btn-gold js-dl">Baixar para Windows (.exe)</a>
+          <a href="#telas" class="btn btn-sec">Ver imagens do sistema</a>
+        </div>
+        <div class="meta">
+          <span><i class="dot"></i> Instalador oficial (166,4 MB)</span>
+          <span>• Sem marca d'água</span>
+          <span>• Atualização automática</span>
+        </div>
+      </div>
+
+      <div class="shot-frame">
+        <div class="shot-bar"><i></i><i></i><i></i><span style="margin-left:6px">ChompCut Editor — Tela inicial</span></div>
+        <img src="img/tela-inicio.png" alt="Tela inicial do ChompCut Editor" class="js-zoom">
+      </div>
+    </div>
+  </section>
+
+  <section id="telas">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Veja o programa por dentro</h2>
+        <p>Capturas reais da interface desktop — clique em qualquer aba ou imagem para ampliar.</p>
+      </div>
+
+      <div class="tabs" id="tab-bar">
+        <button type="button" class="tab-btn on" data-idx="0">Editor em 6 passos</button>
+        <button type="button" class="tab-btn" data-idx="1">Gerador de variações</button>
+        <button type="button" class="tab-btn" data-idx="2">Redutor de imagens</button>
+        <button type="button" class="tab-btn" data-idx="3">Ativação segura</button>
+      </div>
+
+      <div class="showcase">
+        <div class="showcase-grid">
+          <div class="shot-frame">
+            <div class="shot-bar"><i></i><i></i><i></i><span id="sc-bar" style="margin-left:6px">ChompCut Editor — Editor em 6 passos</span></div>
+            <img id="sc-img" src="img/tela-editor.png" alt="Editor do ChompCut" class="js-zoom">
+          </div>
+          <div class="showcase-info">
+            <h3 id="sc-tit">Editor guiado em 6 etapas</h3>
+            <p id="sc-desc">Envie seus vídeos, deixe a IA local transcrever em segundos e personalize legenda, headline, botão de CTA e velocidade em uma tela limpa.</p>
+            <ul class="bullets" id="sc-bullets"></ul>
+          </div>
+        </div>
+
+        <div class="thumbs" id="thumb-bar">
+          <button type="button" class="thumb on" data-idx="0">
+            <img src="img/tela-editor.png" alt="Editor em 6 passos">
+            <b>Editor de vídeos</b>
+            <span>Legenda, headline e CTA</span>
+          </button>
+          <button type="button" class="thumb" data-idx="1">
+            <img src="img/tela-variacoes.png" alt="Gerador de variações">
+            <b>Variações &amp; Tela dividida</b>
+            <span>Hooks + Bodies + CTA</span>
+          </button>
+          <button type="button" class="thumb" data-idx="2">
+            <img src="img/tela-redutor.png" alt="Redutor de imagens">
+            <b>Redutor de imagens</b>
+            <span>Abaixo de 1 MB em lote</span>
+          </button>
+          <button type="button" class="thumb" data-idx="3">
+            <img src="img/tela-acesso.png" alt="Tela de ativação">
+            <b>Ativação por conta</b>
+            <span>Licença e atualização</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Feito para produzir rápido no seu PC</h2>
+        <p>Processamento local aproveitando sua placa de vídeo (ou CPU) e salvamento organizado na pasta que você escolher.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="fcard">
+          <div class="ico">⚡</div>
+          <h3>Transcrição local veloz</h3>
+          <p>Usa Whisper acelerado na placa NVIDIA ou CPU para gerar legendas palavra por palavra sem enviar seus vídeos para a nuvem.</p>
+        </article>
+        <article class="fcard">
+          <div class="ico">🎬</div>
+          <h3>Headlines e botões de CTA</h3>
+          <p>Estilos prontos com tarja, placa TV, animações de clique e ocultação automática da headline quando o CTA entra.</p>
+        </article>
+        <article class="fcard">
+          <div class="ico">🧩</div>
+          <h3>Variações em escala</h3>
+          <p>Misture Hooks, Bodies e CTAs ou use tela dividida (Normal, Duplicado, Dois vídeos e Três partes) para gerar vários criativos.</p>
+        </article>
+        <article class="fcard">
+          <div class="ico">🖼️</div>
+          <h3>Redutor de imagens embutido</h3>
+          <p>Reduza JPG, PNG e WEBP para 0,5 MB, 1 MB ou 2 MB mantendo a máxima qualidade visual e baixe tudo em .zip.</p>
+        </article>
+        <article class="fcard">
+          <div class="ico">📁</div>
+          <h3>Pasta personalizada</h3>
+          <p>Já durante a instalação você escolhe exatamente em qual pasta do seu computador os vídeos prontos ficarão salvos.</p>
+        </article>
+        <article class="fcard">
+          <div class="ico">🔄</div>
+          <h3>Atualização automática</h3>
+          <p>Quando sair uma nova versão, o próprio programa baixa, verifica a integridade SHA-256 e instala para você com 1 clique.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="baixar">
+    <div class="wrap">
+      <div class="dl-box">
+        <div>
+          <h2>Baixar ChompCut Editor v1.0</h2>
+          <p id="dl-note">Instalador oficial para Windows 10 e Windows 11 (64-bit). Após instalar, entre com sua conta ou crie uma gratuita dentro do aplicativo.</p>
+          <div class="cta-row">
+            <a href="#" class="btn btn-gold js-dl">Download ChompCut_Setup.exe (166,4 MB)</a>
+          </div>
+          <div class="sha">
+            SHA-256 do instalador oficial: <code id="sha-txt">5b24c598701170e572f3092cd29def5a071c6f32be3159af33a3d9f41f94d3f0</code>
+          </div>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <b>Instale no Windows</b>
+              <span>Execute o <code>ChompCut_Setup.exe</code> e escolha onde deseja salvar seus vídeos prontos.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <b>Crie sua conta no app</b>
+              <span>Na primeira abertura, clique em <em>Criar conta</em> usando seu e-mail.</span>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <b>Aguarde a liberação</b>
+              <span>Após o administrador ativar sua licença, o editor libera na hora neste computador.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    ChompCut Editor • v1.0 para Windows • Todos os direitos reservados
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <img id="lb-img" src="" alt="Visualização ampliada">
+</div>
+
+<script>
+(() => {
+  // Link oficial de download (GitHub Releases)
+  const URL_DOWNLOAD = "https://github.com/isaccastor/chomp-cut/releases/download/v1.0/ChompCut_Setup.exe";
+
+  const TELAS = [
+    {
+      bar: "ChompCut Editor — Editor em 6 passos",
+      img: "img/tela-editor.png",
+      tit: "Editor guiado em 6 etapas",
+      desc: "Envie seus vídeos, deixe a IA local transcrever em segundos e personalize legenda, headline, botão de CTA e velocidade em uma tela limpa.",
+      bullets: [
+        "Edição automática com 1 clique",
+        "Formatos 9:16, 4:5 e 1:1 com guia visual",
+        "Estilos prontos para copiar para todos os vídeos",
+        "Preview em tempo real antes de exportar"
+      ]
+    },
+    {
+      bar: "ChompCut Editor — Gerador de variações",
+      img: "img/tela-variacoes.png",
+      tit: "Variações & Tela dividida",
+      desc: "Monte campanhas inteiras combinando vários Hooks, Bodies e CTAs de forma automática — com suporte a tela dupla e três partes.",
+      bullets: [
+        "Modos Normal, Duplicado, Dois vídeos e Três partes",
+        "Organize Partes e Variações no mesmo projeto",
+        "Aplicação uniforme de estilos entre criativos",
+        "Exportação direta para a pasta escolhida por você"
+      ]
+    },
+    {
+      bar: "ChompCut Editor — Redutor de imagens",
+      img: "img/tela-redutor.png",
+      tit: "Redutor de imagens em lote",
+      desc: "Deixe fotos de produtos e criativos estáticos abaixo do limite de MB exigido pelas plataformas sem destruir a nitidez.",
+      bullets: [
+        "Atalhos de 0,5 MB, 1 MB, 2 MB e 5 MB",
+        "Conversão rápida para JPG, WEBP ou PNG",
+        "Processa várias imagens juntas e baixa em .zip",
+        "100% local no seu computador"
+      ]
+    },
+    {
+      bar: "ChompCut Editor — Ativação e licença",
+      img: "img/tela-acesso.png",
+      tit: "Acesso seguro e atualização automática",
+      desc: "Login integrado diretamente no programa com vínculo seguro de licença e atualização em 1 clique quando novas versões forem lançadas.",
+      bullets: [
+        "Login e criação de conta dentro do próprio app",
+        "Vínculo automático ao seu PC principal",
+        "Aviso e download automático de novas versões",
+        "Verificação criptográfica de integridade"
+      ]
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+  function selecionarTela(idx) {
+    const t = TELAS[idx] || TELAS[0];
+    $('sc-bar').textContent = t.bar;
+    $('sc-img').src = t.img;
+    $('sc-img').alt = t.tit;
+    $('sc-tit').textContent = t.tit;
+    $('sc-desc').textContent = t.desc;
+    $('sc-bullets').innerHTML = t.bullets.map(b => `<li>${b}</li>`).join('');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.idx) === idx));
+    document.querySelectorAll('.thumb').forEach(b => b.classList.toggle('on', Number(b.dataset.idx) === idx));
+  }
+
+  document.querySelectorAll('.tab-btn, .thumb').forEach(btn => {
+    btn.addEventListener('click', () => selecionarTela(Number(btn.dataset.idx)));
+  });
+  selecionarTela(0);
+
+  // Lightbox para ampliar qualquer imagem
+  const lb = $('lb');
+  const lbImg = $('lb-img');
+  document.querySelectorAll('.js-zoom').forEach(img => {
+    img.addEventListener('click', () => {
+      lbImg.src = img.src;
+      lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('on'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
+
+  // Botões de download
+  document.querySelectorAll('.js-dl').forEach(a => {
+    if (URL_DOWNLOAD) {
+      a.href = URL_DOWNLOAD;
+      a.setAttribute('download', 'ChompCut_Setup.exe');
+    } else {
+      a.addEventListener('click', ev => {
+        ev.preventDefault();
+        $('baixar').scrollIntoView({ behavior: 'smooth' });
+        $('dl-note').innerHTML =
+          '<strong style="color:#f5c518">Link de download ainda não vinculado:</strong> publique o arquivo <code>ChompCut_Setup.exe</code> no GitHub Releases e cole a URL na variável <code>URL_DOWNLOAD</code> do arquivo <code>site/index.html</code>.';
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
